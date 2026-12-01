@@ -20,9 +20,6 @@ jobs:
     steps:
       - name: Retrieve repository
         uses: actions/checkout@v4
-
-      - name: Verify repository write access
-        run: git push --dry-run origin HEAD:main
         
       - name: Collect official draw results
         run: python3 collect_draws.py
