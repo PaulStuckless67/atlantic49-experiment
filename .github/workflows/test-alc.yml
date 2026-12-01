@@ -1,0 +1,38 @@
+name: Test ALC Connection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify official draw data
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import json
+
+          url = "https://www.alc.ca/services/WinningNumbersServlet?game=Atlantic49&date=2026-11-25"
+
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"}
+          )
+
+          with urllib.request.urlopen(request, timeout=30) as response:
+              data = json.load(response)
+
+          numbers = list(map(int, data["draw"]["winning_numbers"]))
+          bonus = int(data["draw"]["bonus_number"])
+
+          assert data["game"] == "Atlantic49"
+          assert sorted(numbers) == [11,18,31,35,42,43]
+          assert bonus == 49
+
+          print("PASS: Official ALC connection")
+          print("PASS: Game identity")
+          print("PASS: Six winning numbers")
+          print("PASS: Bonus number")
+          print("RESULT: ALL 4 CHECKS PASSED")
+          PY
