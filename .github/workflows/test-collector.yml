@@ -1,0 +1,53 @@
+name: Test Atlantic 49 Collector
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify production collector
+        run: |
+          python3 - <<'PY'
+          import collect_draws as c
+          from datetime import date
+          from pathlib import Path
+
+          original = Path("draws.json").read_bytes()
+
+          assert c.official_date(
+              "/Date(1795663799000-0400)/"
+          ) == date(2026, 11, 25)
+
+          print("PASS: Atlantic timestamp conversion")
+
+          c.START = date(2026, 11, 25)
+
+          references = [
+              (date(2026, 11, 25),
+               [11,18,31,35,42,43], 49),
+              (date(2026, 11, 28),
+               [5,7,20,22,32,39], 49)
+          ]
+
+          for day, numbers, bonus in references:
+              result = c.retrieve(day)
+
+              assert result["date"] == day.isoformat()
+              assert result["numbers"] == numbers
+              assert result["bonus"] == bonus
+
+              print("PASS: Official draw", day)
+
+          assert Path("draws.json").read_bytes() == original
+
+          print("PASS: Live archive unchanged")
+          print("RESULT: ALL 4 CHECKS PASSED")
+          PY
